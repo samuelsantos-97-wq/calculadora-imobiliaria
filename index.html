@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Calculadora de Investimento Imobiliário</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    theme: { extend: { fontFamily: { sans: ['Inter','sans-serif'] } } }
+  }
+</script>
+<style>
+html { scroll-behavior: smooth; }
+body { background:#0f172a; font-family:'Inter',sans-serif; }
+input, select { background:#1e293b!important; color:#f1f5f9!important; border:1px solid #475569!important; cursor:text!important; -webkit-user-select:text!important; user-select:text!important; }
+input[type=number]:not([disabled]) { -moz-appearance:textfield; }
+input:hover, select:hover { border-color:#64748b!important; }
+input:focus, select:focus { outline:none!important; border-color:#f43f5e!important; box-shadow:0 0 0 2px rgba(244,63,94,.25)!important; background:#243044!important; }
+input::placeholder { color:#64748b!important; }
+select { cursor:pointer!important; }
+.card  { background:#1e293b; border:1px solid #334155; border-radius:1rem; }
+.card2 { background:#0f172a; border:1px solid #1e293b; border-radius:.75rem; }
+.label { font-size:.75rem; font-weight:600; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.35rem; display:block; }
+.result-val { font-size:1.6rem; font-weight:800; line-height:1.1; }
+.pill-green { background:rgba(52,211,153,.12); color:#34d399; border-radius:9999px; padding:.2rem .75rem; font-size:.75rem; font-weight:600; }
+.pill-red   { background:rgba(244,63,94,.12);  color:#f43f5e;  border-radius:9999px; padding:.2rem .75rem; font-size:.75rem; font-weight:600; }
+.pill-blue  { background:rgba(96,165,250,.12); color:#60a5fa;  border-radius:9999px; padding:.2rem .75rem; font-size:.75rem; font-weight:600; }
+.accent-bar { height:3px; background:linear-gradient(90deg,#f43f5e,#fb923c); border-radius:2px; margin-bottom:1.25rem; width:2.5rem; }
+.search-btn { display:inline-flex; align-items:center; gap:.5rem; padding:.45rem 1rem; border-radius:.6rem; font-size:.78rem; font-weight:600; cursor:pointer; transition:all .15s; border:1px solid transparent; }
+.search-btn:hover { transform:translateY(-1px); }
+.btn-primary { background:linear-gradient(135deg,#f43f5e,#e11d48); color:#fff; padding:.65rem 1.5rem; border-radius:.75rem; font-weight:700; font-size:.9rem; cursor:pointer; border:none; transition:all .15s; }
+.btn-primary:hover { opacity:.9; transform:translateY(-1px); }
+#dl-menu { display:none; }
+#dl-menu.open { display:block; }
+.sticky-results { position:sticky; top:5rem; }
+input[type=range] { accent-color:#f43f5e; }
+.section-title { font-size:1.1rem; font-weight:700; color:#f1f5f9; margin-bottom:1rem; display:flex; align-items:center; gap:.6rem; }
+.ico { width:1.75rem; height:1.75rem; background:linear-gradient(135deg,#f43f5e,#e11d48); border-radius:.45rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+</style>
+</head>
+<body class="text-slate-100 antialiased">
+
+<!-- HEADER -->
+<header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+  <div class="max-w-screen-2xl mx-auto px-4 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#f43f5e,#e11d48)">
+        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01M4 19h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      </div>
+      <span class="font-bold text-white text-base">Calculadora <span style="color:#f43f5e">Imobiliária</span></span>
+      <span class="text-slate-600 text-xs ml-1 hidden sm:inline">— uso interno</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="resetAll()" class="text-slate-400 hover:text-white text-xs px-3 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 transition-colors">↺ Limpar</button>
+      <div class="relative">
+        <button onclick="toggleDl()" class="btn-primary flex items-center gap-2 text-sm py-1.5 px-3">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Exportar
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="dl-menu" class="absolute right-0 mt-1.5 w-48 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl overflow-hidden z-50">
+          <button onclick="exportPPT()" class="w-full text-left px-4 py-2.5 text-sm text-slate-200 hover:bg-slate-700 flex items-center gap-2.5">
+            <span style="color:#f43f5e">▣</span> Apresentação PPT
+          </button>
+          <button onclick="exportTXT()" class="w-full text-left px-4 py-2.5 text-sm text-slate-200 hover:bg-slate-700 flex items-center gap-2.5 border-t border-slate-700">
+            <span style="color:#60a5fa">≡</span> Relatório TXT
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-screen-2xl mx-auto px-4 py-6">
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+    <!-- ===================== COLUNA ESQUERDA — INPUTS ===================== -->
+    <div class="xl:col-span-2 space-y-5">
+
+      <!-- 1. PESQUISA DE MERCADO -->
+      <div class="card p-6">
+        <div class="section-title">
+          <div class="ico"><svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
+          Pesquisa de Mercado
+        </div>
+        <div class="accent-bar"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="label">Cidade / Região</label>
+            <input id="cidade" type="text" placeholder="ex: Cascavel, PR" class="w-full rounded-lg px-3 py-2.5 text-sm"
+              oninput="document.getElementById('cidade-label').textContent = this.value || 'sua cidade'"/>
+          </div>
+          <div>
+            <label class="label">Tipo de Imóvel</label>
+            <select id="tipo" class="w-full rounded-lg px-3 py-2.5 text-sm" onchange="calc()">
+              <option value="Apartamento 1 quarto">Apartamento 1 quarto</option>
+              <option value="Apartamento 2 quartos" selected>Apartamento 2 quartos</option>
+              <option value="Apartamento 3 quartos">Apartamento 3 quartos</option>
+              <option value="Casa">Casa</option>
+              <option value="Studio">Studio</option>
+              <option value="Cobertura">Cobertura</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- CEP AUTO-LOOKUP -->
+        <div class="bg-rose-950/20 border border-rose-900/30 rounded-xl p-4 mb-4">
+          <p class="text-xs text-rose-400 font-semibold uppercase tracking-wide mb-3">📍 Auto-preenchimento por CEP <span class="text-slate-500 normal-case font-normal">(preenche diária e ocupação automaticamente)</span></p>
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[160px]">
+              <label class="label">CEP do Imóvel</label>
+              <input id="cep_lookup" type="text" placeholder="Ex: 88330-000" maxlength="9"
+                class="w-full rounded-lg px-3 py-2.5 text-sm"
+                oninput="formatCEP(this)"/>
+            </div>
+            <p class="text-slate-500 text-xs pb-2.5 hidden sm:block">Base Airbtics/HostnJoy/MySide 2025 · +250 regiões</p>
+          </div>
+          <div id="cep_ref_box" style="display:none" class="mt-3 bg-slate-900/70 border border-slate-700/50 rounded-lg p-3 text-xs leading-relaxed"></div>
+        </div>
+
+        <!-- Botões de pesquisa rápida -->
+        <div class="bg-slate-900/60 rounded-xl p-4 mb-4">
+          <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-3">🔍 Pesquisa manual para <span id="cidade-label" class="text-rose-400">sua cidade</span></p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openSearch('google_ocupacao')" class="search-btn bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.545 10.239v3.821h5.445c-.712 2.315-2.647 3.972-5.445 3.972a6.033 6.033 0 110-12.064c1.498 0 2.866.549 3.921 1.453l2.814-2.814A9.969 9.969 0 0012.545 2C7.021 2 2.543 6.477 2.543 12s4.478 10 10.002 10c8.396 0 10.249-7.85 9.426-11.748l-9.426-.013z"/></svg>
+              Taxa de ocupação
+            </button>
+            <button onclick="openSearch('google_diaria')" class="search-btn bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.545 10.239v3.821h5.445c-.712 2.315-2.647 3.972-5.445 3.972a6.033 6.033 0 110-12.064c1.498 0 2.866.549 3.921 1.453l2.814-2.814A9.969 9.969 0 0012.545 2C7.021 2 2.543 6.477 2.543 12s4.478 10 10.002 10c8.396 0 10.249-7.85 9.426-11.748l-9.426-.013z"/></svg>
+              Diária média Airbnb
+            </button>
+            <button onclick="openSearch('airdna')" class="search-btn bg-blue-900/40 border-blue-700/50 text-blue-300 hover:bg-blue-900/70">
+              📊 AirDNA
+            </button>
+            <button onclick="openSearch('inside_airbnb')" class="search-btn bg-orange-900/30 border-orange-700/40 text-orange-300 hover:bg-orange-900/50">
+              🏠 Inside Airbnb
+            </button>
+            <button onclick="openSearch('pricelabs')" class="search-btn bg-purple-900/30 border-purple-700/40 text-purple-300 hover:bg-purple-900/50">
+              💹 PriceLabs
+            </button>
+            <button onclick="openSearch('google_aluguel_mensal')" class="search-btn bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.545 10.239v3.821h5.445c-.712 2.315-2.647 3.972-5.445 3.972a6.033 6.033 0 110-12.064c1.498 0 2.866.549 3.921 1.453l2.814-2.814A9.969 9.969 0 0012.545 2C7.021 2 2.543 6.477 2.543 12s4.478 10 10.002 10c8.396 0 10.249-7.85 9.426-11.748l-9.426-.013z"/></svg>
+              Aluguel mensal médio
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="label">Diária Média (R$)</label>
+            <input id="diaria" type="number" value="236" min="0" placeholder="236" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+          <div>
+            <label class="label">Taxa de Ocupação (%)</label>
+            <input id="ocupacao" type="number" value="69" min="0" max="100" placeholder="69" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+          <div>
+            <label class="label">Dias no Mês</label>
+            <input id="dias_mes" type="number" value="30" min="1" max="31" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+          <div>
+            <label class="label">Taxa Airbnb/Booking (%)</label>
+            <input id="taxa_plataforma" type="number" value="3" min="0" max="30" step="0.5" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. DADOS DO IMÓVEL -->
+      <div class="card p-6">
+        <div class="section-title">
+          <div class="ico"><svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg></div>
+          Dados do Imóvel
+        </div>
+        <div class="accent-bar"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="label">Valor de Mercado (R$)</label>
+            <input id="vl_mercado" type="number" value="490000" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+          <div>
+            <label class="label">Valor de Compra (R$)</label>
+            <input id="vl_compra" type="number" value="430000" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+          <div>
+            <label class="label">Área (m²)</label>
+            <input id="area" type="number" value="78" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. CONSÓRCIO -->
+      <div class="card p-6">
+        <div class="section-title">
+          <div class="ico"><svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          Estrutura do Consórcio
+        </div>
+        <div class="accent-bar"></div>
+
+        <!-- Linha 1: carta + prazo + INCC -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3">
+          <div>
+            <label class="label">Carta de Crédito (R$)</label>
+            <input id="carta" type="number" value="420000" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calcConsorcio()"/>
+          </div>
+          <div>
+            <label class="label">Prazo (meses)</label>
+            <input id="prazo" type="number" value="115" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calcConsorcio()"/>
+          </div>
+          <div>
+            <label class="label">INCC a.a. (%)</label>
+            <input id="incc" type="number" value="6.35" step="0.05" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+        </div>
+
+        <!-- Linha 2: taxas -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+          <div>
+            <label class="label">Taxa ADM (%)</label>
+            <input id="taxa_adm_consorcio" type="number" value="12" step="0.5" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calcConsorcio()"/>
+          </div>
+          <div>
+            <label class="label">Fundo de Reserva (%)</label>
+            <input id="fundo_reserva" type="number" value="5" step="0.5" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calcConsorcio()"/>
+          </div>
+          <div>
+            <label class="label">Redutor de Parcela (%)</label>
+            <input id="redutor" type="number" value="50" step="5" min="0" max="100" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calcConsorcio()"/>
+          </div>
+          <div>
+            <label class="label" title="Redutor=0 → parcela integral">Lance Total (%)</label>
+            <input id="lance_total_pct" type="number" value="57.5" step="0.5" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calcConsorcio()"/>
+          </div>
+        </div>
+
+        <!-- Linha 3: lance embutido -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div>
+            <label class="label">Lance Embutido (%)</label>
+            <input id="lance_emb_pct" type="number" value="50" step="0.5" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calcConsorcio()"/>
+          </div>
+          <div class="sm:col-span-3 flex items-end">
+            <p class="text-xs text-slate-500 pb-2.5">Lance Embutido = retirado da carta · Recursos Próprios = diferença que sai do bolso</p>
+          </div>
+        </div>
+
+        <!-- Breakdown calculado -->
+        <div class="bg-slate-900/60 rounded-xl p-4 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+          <div class="card2 p-3">
+            <p class="text-slate-500 mb-1 uppercase tracking-wide" style="font-size:10px">Parcela Reduzida (pré-contempl.)</p>
+            <p class="font-bold text-white text-base" id="c_parcela_red">—</p>
+            <p class="text-slate-600 mt-0.5" style="font-size:10px">= parcela integral × redutor</p>
+          </div>
+          <div class="card2 p-3">
+            <p class="text-slate-500 mb-1 uppercase tracking-wide" style="font-size:10px">Parcela Após Contemplação</p>
+            <p class="font-bold text-emerald-400 text-base" id="c_parcela_pos">—</p>
+            <p class="text-slate-600 mt-0.5" style="font-size:10px">= SD restante ÷ (prazo − 1)</p>
+          </div>
+          <div class="card2 p-3">
+            <p class="text-slate-500 mb-1 uppercase tracking-wide" style="font-size:10px">Lance Total (R$)</p>
+            <p class="font-bold text-white text-base" id="c_lance_r">—</p>
+            <p class="text-slate-600 mt-0.5" style="font-size:10px">= lance% × carta</p>
+          </div>
+          <div class="card2 p-3">
+            <p class="text-slate-500 mb-1 uppercase tracking-wide" style="font-size:10px">Lance Embutido (R$)</p>
+            <p class="font-bold text-slate-300 text-base" id="c_lance_emb_r">—</p>
+            <p class="text-slate-600 mt-0.5" style="font-size:10px">= embutido% × carta</p>
+          </div>
+          <div class="card2 p-3" style="border-color:#f43f5e44">
+            <p class="text-slate-500 mb-1 uppercase tracking-wide" style="font-size:10px">Recursos Próprios (bolso)</p>
+            <p class="font-bold text-rose-400 text-base" id="c_recursos_prop">—</p>
+            <p class="text-slate-600 mt-0.5" style="font-size:10px">= (lance − embutido)% × carta</p>
+          </div>
+          <div class="card2 p-3" style="border-color:#34d39944">
+            <p class="text-slate-500 mb-1 uppercase tracking-wide" style="font-size:10px">Cai na Conta (líquido)</p>
+            <p class="font-bold text-emerald-400 text-base" id="c_cai_conta">—</p>
+            <p class="text-slate-600 mt-0.5" style="font-size:10px">= carta − lance embutido</p>
+          </div>
+          <div class="card2 p-3 sm:col-span-1">
+            <p class="text-slate-500 mb-1 uppercase tracking-wide" style="font-size:10px">SD Inicial</p>
+            <p class="font-bold text-slate-300 text-base" id="c_sd_inicial">—</p>
+          </div>
+          <div class="card2 p-3 sm:col-span-2">
+            <p class="text-slate-500 mb-1 uppercase tracking-wide" style="font-size:10px">SD Após Contemplação</p>
+            <p class="font-bold text-slate-300 text-base" id="c_sd_apos">—</p>
+            <p class="text-slate-600 mt-0.5" style="font-size:10px">= SD inicial − parcela reduzida − lance total</p>
+          </div>
+        </div>
+
+        <!-- hidden inputs usados pelo calc() principal -->
+        <input id="aporte" type="hidden" value="0"/>
+        <input id="lance"  type="hidden" value="0"/>
+        <input id="parcela" type="hidden" value="0"/>
+      </div>
+
+      <!-- 4. CUSTOS MENSAIS -->
+      <div class="card p-6">
+        <div class="section-title">
+          <div class="ico"><svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg></div>
+          Custos Mensais
+        </div>
+        <div class="accent-bar"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="label">Condomínio (R$)</label>
+            <input id="condominio" type="number" value="0" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+          <div>
+            <label class="label">IPTU mensal (R$)</label>
+            <input id="iptu" type="number" value="0" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+          <div>
+            <label class="label">Taxa Adm. Imob. (%)</label>
+            <input id="taxa_adm" type="number" value="0" step="0.5" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+          <div>
+            <label class="label">Manutenção mensal (R$)</label>
+            <input id="manutencao" type="number" value="0" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+          <div>
+            <label class="label">Limpeza / Check-in (R$)</label>
+            <input id="limpeza" type="number" value="0" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+          <div>
+            <label class="label">Outros custos (R$)</label>
+            <input id="outros" type="number" value="0" class="w-full rounded-lg px-3 py-2.5 text-sm" oninput="calc()"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. SAZONALIDADE -->
+      <div class="card p-6">
+        <div class="section-title">
+          <div class="ico"><svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
+          Sazonalidade Mensal (R$)
+          <span class="text-slate-500 text-xs font-normal ml-auto">receita bruta por mês</span>
+        </div>
+        <div class="accent-bar"></div>
+        <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 mb-4">
+          <div><label class="label text-center block">Jan</label><input id="s0" type="number" value="5400" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+          <div><label class="label text-center block">Fev</label><input id="s1" type="number" value="6900" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+          <div><label class="label text-center block">Mar</label><input id="s2" type="number" value="4100" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+          <div><label class="label text-center block">Abr</label><input id="s3" type="number" value="4200" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+          <div><label class="label text-center block">Mai</label><input id="s4" type="number" value="4100" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+          <div><label class="label text-center block">Jun</label><input id="s5" type="number" value="2900" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+          <div><label class="label text-center block">Jul</label><input id="s6" type="number" value="3900" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+          <div><label class="label text-center block">Ago</label><input id="s7" type="number" value="3700" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+          <div><label class="label text-center block">Set</label><input id="s8" type="number" value="3800" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+          <div><label class="label text-center block">Out</label><input id="s9" type="number" value="3400" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+          <div><label class="label text-center block">Nov</label><input id="s10" type="number" value="4000" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+          <div><label class="label text-center block">Dez</label><input id="s11" type="number" value="4600" class="w-full rounded-lg px-2 py-2 text-sm text-center" oninput="calc()"/></div>
+        </div>
+        <canvas id="seasonChart" height="80"></canvas>
+      </div>
+
+    </div><!-- /coluna esquerda -->
+
+    <!-- ===================== COLUNA DIREITA — RESULTADOS ===================== -->
+    <div class="xl:col-span-1">
+      <div class="sticky-results space-y-4">
+
+        <!-- RESULTADO PRINCIPAL -->
+        <div class="card p-5" style="border-color:#f43f5e55">
+          <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold mb-3">Resultado Calculado</p>
+
+          <div class="mb-4">
+            <p class="text-slate-400 text-xs mb-0.5">Rentabilidade Anual</p>
+            <div class="result-val" style="background:linear-gradient(135deg,#f43f5e,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent" id="r_rent_anual">—</div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div class="card2 p-3">
+              <p class="text-slate-500 text-xs mb-0.5">Rent. Mensal</p>
+              <p class="font-bold text-white text-lg" id="r_rent_mensal">—</p>
+            </div>
+            <div class="card2 p-3">
+              <p class="text-slate-500 text-xs mb-0.5">Alavancagem</p>
+              <p class="font-bold text-lg" style="color:#34d399" id="r_alavancagem">—</p>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-sm border-t border-slate-800 pt-3">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Receita bruta/mês</span>
+              <span class="font-semibold text-white" id="r_rec_bruta">—</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Custos totais/mês</span>
+              <span class="font-semibold text-rose-400" id="r_custos">—</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Receita líquida/mês</span>
+              <span class="font-semibold text-emerald-400" id="r_rec_liq">—</span>
+            </div>
+            <div class="flex justify-between border-t border-slate-800 pt-2">
+              <span class="text-slate-400">Parcela consórcio</span>
+              <span class="font-semibold text-white" id="r_parcela_display">—</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="font-semibold text-slate-200">Fluxo mensal</span>
+              <span class="font-bold text-base" id="r_fluxo">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CAPITAL -->
+        <div class="card p-5">
+          <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold mb-3">Capital</p>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Aporte + Lance</span>
+              <span class="font-bold text-white" id="r_capital">—</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Total 115m</span>
+              <span class="font-semibold text-slate-300" id="r_total_invest">—</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Ganho imediato</span>
+              <span class="font-semibold text-emerald-400" id="r_ganho_imediato">—</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Receita anual</span>
+              <span class="font-semibold text-emerald-400" id="r_rec_anual">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJEÇÃO INCC -->
+        <div class="card p-5">
+          <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold mb-3">Projeção com INCC</p>
+          <div class="space-y-3 text-sm">
+            <div class="card2 p-3">
+              <div class="flex justify-between mb-0.5">
+                <span class="text-slate-500 text-xs">Mês 12</span>
+                <span class="font-semibold text-white text-xs" id="r_incc12">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400 text-xs">Ganho</span>
+                <span class="text-emerald-400 text-xs font-bold" id="r_ganho12">—</span>
+              </div>
+            </div>
+            <div class="card2 p-3">
+              <div class="flex justify-between mb-0.5">
+                <span class="text-slate-500 text-xs">Mês 60</span>
+                <span class="font-semibold text-white text-xs" id="r_incc60">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400 text-xs">Ganho</span>
+                <span class="text-emerald-400 text-xs font-bold" id="r_ganho60">—</span>
+              </div>
+            </div>
+            <div class="card2 p-3" style="border-color:#34d39955">
+              <div class="flex justify-between mb-0.5">
+                <span class="text-slate-400 text-xs font-semibold">Mês <span id="r_prazo_label">115</span></span>
+                <span class="font-bold text-emerald-400 text-xs" id="r_incc_final">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400 text-xs">Ganho total</span>
+                <span class="text-emerald-400 text-sm font-extrabold" id="r_ganho_final">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIAGNÓSTICO -->
+        <div class="card p-5">
+          <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold mb-3">Diagnóstico</p>
+          <div id="diagnostico" class="space-y-2 text-xs"></div>
+        </div>
+
+      </div>
+    </div><!-- /coluna direita -->
+
+  </div><!-- /grid -->
+</div><!-- /container -->
+
+<footer class="border-t border-slate-800 mt-8 py-5 px-4 max-w-screen-2xl mx-auto">
+  <p class="text-slate-600 text-xs text-center">Calculadora de uso interno — dados sujeitos a variações de mercado. Não constitui recomendação de investimento.</p>
+</footer>
+
+<!-- ================================================================ SCRIPT -->
+<script>
+// ---- CHART INSTANCE ----
+let chartInst = null;
+
+function gv(id) { return parseFloat(document.getElementById(id).value) || 0; }
+function fmt(v, dec=0) { return 'R$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+function fmtPct(v) { return v.toFixed(2).replace('.',',') + '%'; }
+function set(id, txt, cls='') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = txt;
+  if (cls) el.className = cls;
+}
+
+// ─── CÁLCULO DO CONSÓRCIO (lógica Excel "Simulação Crédito grupo com redutor de 50%") ───
+function calcConsorcio() {
+  const carta          = gv('carta');
+  const prazo          = gv('prazo') || 1;
+  const adm            = gv('taxa_adm_consorcio') / 100;
+  const fr             = gv('fundo_reserva') / 100;
+  const redutor        = gv('redutor') / 100;          // ex: 0.50 → paga 50%
+  const lance_pct      = gv('lance_total_pct') / 100;  // ex: 0.575
+  const lance_emb_pct  = gv('lance_emb_pct') / 100;    // ex: 0.50
+
+  // Saldo Devedor Inicial = carta × (1 + adm + FR)
+  const sd_inicial     = carta * (1 + adm + fr);
+
+  // Parcela Integral = SD_inicial / prazo
+  const parcela_int    = sd_inicial / prazo;
+
+  // Parcela Reduzida = parcela_integral × redutor  (se redutor=0 → integral)
+  const parcela_red    = redutor === 0 ? parcela_int : parcela_int * redutor;
+
+  // Lance
+  const lance_r        = lance_pct     * carta;   // R$ total lance
+  const lance_emb_r    = lance_emb_pct * carta;   // R$ embutido (da carta)
+  const recursos_prop  = (lance_pct - lance_emb_pct) * carta;  // sai do bolso
+
+  // SD após contemplação = SD_inicial - parcela_reduzida - lance_total
+  const sd_apos        = sd_inicial - parcela_red - lance_r;
+
+  // Parcela após contemplação = SD_após / (prazo - 1)
+  const parcela_pos    = prazo > 1 ? sd_apos / (prazo - 1) : sd_apos;
+
+  // Cai na conta (líquido recebido) = carta - lance embutido
+  const cai_conta      = carta - lance_emb_r;
+
+  // Atualiza display do breakdown
+  const sid = (id, v) => { const el=document.getElementById(id); if(el) el.textContent=fmt(v); };
+  sid('c_parcela_red',   parcela_red);
+  sid('c_parcela_pos',   parcela_pos);
+  sid('c_lance_r',       lance_r);
+  sid('c_lance_emb_r',   lance_emb_r);
+  sid('c_recursos_prop', recursos_prop);
+  sid('c_cai_conta',     cai_conta);
+  sid('c_sd_inicial',    sd_inicial);
+  sid('c_sd_apos',       sd_apos);
+
+  // Alimenta os hidden inputs usados pelo calc() principal
+  const setHidden = (id, v) => { const el=document.getElementById(id); if(el) el.value=v; };
+  setHidden('parcela', parcela_red);    // parcela mensal = parcela reduzida pré-contemplação
+  setHidden('aporte',  recursos_prop);  // aporte = dinheiro do bolso
+  setHidden('lance',   lance_r);        // lance total em R$
+
+  // Dispara o cálculo principal
+  calc();
+}
+
+function calc() {
+  // inputs
+  const diaria      = gv('diaria');
+  const ocupacao    = gv('ocupacao') / 100;
+  const dias_mes    = gv('dias_mes');
+  const tx_plat     = gv('taxa_plataforma') / 100;
+  const vl_mercado  = gv('vl_mercado');
+  const vl_compra   = gv('vl_compra');
+  const aporte      = gv('aporte');
+  const lance       = gv('lance');
+  const parcela     = gv('parcela');
+  const prazo       = gv('prazo');
+  const incc_aa     = gv('incc') / 100;
+  const condominio  = gv('condominio');
+  const iptu        = gv('iptu');
+  const taxa_adm    = gv('taxa_adm') / 100;
+  const manutencao  = gv('manutencao');
+  const limpeza     = gv('limpeza');
+  const outros      = gv('outros');
+
+  // sazonalidade
+  const season = Array.from({length:12}, (_,i) => gv('s'+i));
+  const rec_anual_bruta_season = season.reduce((a,b)=>a+b, 0);
+
+  // receita mensal bruta (via diária × ocupação)
+  const rec_bruta_mes = diaria * dias_mes * ocupacao;
+
+  // custos mensais
+  const custo_plat = rec_bruta_mes * tx_plat;
+  const custo_adm  = rec_bruta_mes * taxa_adm;
+  const custos_mes = custo_plat + custo_adm + condominio + iptu + manutencao + limpeza + outros;
+
+  const rec_liq_mes = rec_bruta_mes - custos_mes;
+  const rec_liq_ano = rec_liq_mes * 12;
+  const fluxo_mes   = rec_liq_mes - parcela;
+
+  // capital
+  const capital     = aporte + lance;
+  const total_invest = capital + Math.max(0, -fluxo_mes) * prazo;
+
+  // rentabilidade
+  const rent_anual  = capital > 0 ? (rec_liq_ano / capital) * 100 : 0;
+  const rent_mensal = capital > 0 ? (rec_liq_mes / capital) * 100 : 0;
+
+  // ganho imediato
+  const ganho_imediato = vl_mercado - vl_compra;
+
+  // INCC projections
+  const inccVal = (m) => vl_compra * Math.pow(1 + incc_aa, m / 12);
+  const pago12  = parcela * 12;
+  const pago60  = parcela * 60;
+  const pagoFim = parcela * prazo;
+  const v12  = inccVal(12);
+  const v60  = inccVal(60);
+  const vFim = inccVal(prazo);
+  const ganho12  = v12  - capital;
+  const ganho60  = v60  - capital;
+  const ganhoFim = vFim - capital;
+
+  // alavancagem
+  const alavancagem = capital > 0 ? (ganhoFim / capital) * 100 : 0;
+
+  // ---- UPDATE DOM ----
+  set('r_rent_anual',   fmtPct(rent_anual));
+  set('r_rent_mensal',  fmtPct(rent_mensal) + ' a.m.');
+  set('r_alavancagem',  fmtPct(alavancagem));
+  set('r_rec_bruta',    fmt(rec_bruta_mes));
+  set('r_custos',       '- ' + fmt(custos_mes));
+  set('r_rec_liq',      fmt(rec_liq_mes));
+  set('r_parcela_display', '- ' + fmt(parcela));
+  set('r_capital',      fmt(capital));
+  set('r_total_invest', fmt(total_invest));
+  set('r_ganho_imediato', ganho_imediato >= 0 ? fmt(ganho_imediato) : '—');
+  set('r_rec_anual',    fmt(rec_liq_ano));
+  set('r_prazo_label',  prazo);
+
+  // fluxo
+  const fluxoEl = document.getElementById('r_fluxo');
+  fluxoEl.textContent = (fluxo_mes >= 0 ? '+ ' : '') + fmt(fluxo_mes);
+  fluxoEl.style.color = fluxo_mes >= 0 ? '#34d399' : '#f43f5e';
+
+  // INCC
+  set('r_incc12',    fmt(v12));
+  set('r_ganho12',   '+ ' + fmt(ganho12));
+  set('r_incc60',    fmt(v60));
+  set('r_ganho60',   '+ ' + fmt(ganho60));
+  set('r_incc_final', fmt(vFim));
+  set('r_ganho_final', '+ ' + fmt(ganhoFim));
+
+  // diagnóstico
+  buildDiag(rent_anual, fluxo_mes, condominio, ganho_imediato, alavancagem);
+
+  // chart
+  buildChart(season, rec_liq_mes);
+}
+
+function buildDiag(rent, fluxo, cond, ganhoImediato, alav) {
+  const diags = [];
+  if (rent >= 40)      diags.push(['✅ Excelente rentabilidade', 'pill-green']);
+  else if (rent >= 20) diags.push(['⚡ Boa rentabilidade', 'pill-blue']);
+  else if (rent > 0)   diags.push(['⚠️ Rentabilidade baixa', 'pill-red']);
+
+  if (fluxo >= 0)      diags.push(['✅ Fluxo positivo (imóvel se paga)', 'pill-green']);
+  else if (fluxo >= -200) diags.push(['💛 Fluxo quase zero (diferença mínima)', 'pill-blue']);
+  else                 diags.push(['⚠️ Complemento mensal necessário', 'pill-red']);
+
+  if (cond === 0)      diags.push(['✅ Sem condomínio', 'pill-green']);
+
+  if (ganhoImediato > 0) diags.push([`✅ Ganho imediato de ${fmt(ganhoImediato)}`, 'pill-green']);
+
+  if (alav >= 400)     diags.push([`✅ Alta alavancagem (${fmtPct(alav)})`, 'pill-green']);
+
+  document.getElementById('diagnostico').innerHTML =
+    diags.map(([txt, cls]) => `<span class="${cls} inline-block mb-1">${txt}</span>`).join('');
+}
+
+function buildChart(season, avgMes) {
+  try {
+  if (typeof Chart === 'undefined') return;
+  const ctx = document.getElementById('seasonChart').getContext('2d');
+  const labels = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const avg    = season.reduce((a,b)=>a+b,0)/12;
+
+  if (chartInst) chartInst.destroy();
+  chartInst = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[{
+        label:'Receita bruta (R$)',
+        data: season,
+        backgroundColor: season.map(v => v >= avg ? 'rgba(52,211,153,.65)' : 'rgba(244,63,94,.65)'),
+        borderColor:     season.map(v => v >= avg ? '#34d399' : '#f43f5e'),
+        borderWidth:1, borderRadius:5
+      },{
+        label:'Média',
+        data: Array(12).fill(avg),
+        type:'line', borderColor:'#94a3b8', borderDash:[5,3],
+        borderWidth:1.5, pointRadius:0, fill:false
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{ labels:{ color:'#64748b', font:{size:11} } },
+        tooltip:{ callbacks:{ label: c => ' R$ '+c.parsed.y.toLocaleString('pt-BR') } }
+      },
+      scales:{
+        x:{ ticks:{color:'#475569'}, grid:{color:'rgba(100,116,139,.08)'} },
+        y:{ ticks:{color:'#475569', callback: v=>'R$'+(v/1000).toFixed(0)+'k'}, grid:{color:'rgba(100,116,139,.08)'} }
+      }
+    }
+  });
+  } catch(e) { console.warn('Chart error:', e); }
+}
+
+// ---- SEARCH HELPERS ----
+function openSearch(type) {
+  const cidade = document.getElementById('cidade').value.trim() || 'Brasil';
+  const tipo   = document.getElementById('tipo').value;
+  const queries = {
+    google_ocupacao:     `https://www.google.com/search?q=airbnb+taxa+de+ocupa%C3%A7%C3%A3o+${encodeURIComponent(cidade)}+${encodeURIComponent(tipo)}`,
+    google_diaria:       `https://www.google.com/search?q=airbnb+di%C3%A1ria+m%C3%A9dia+${encodeURIComponent(cidade)}+${encodeURIComponent(tipo)}+2025`,
+    google_aluguel_mensal:`https://www.google.com/search?q=aluguel+mensal+m%C3%A9dio+${encodeURIComponent(cidade)}+${encodeURIComponent(tipo)}`,
+    airdna:              `https://www.airdna.co/vacation-rental-data/app/br/${encodeURIComponent(cidade.toLowerCase().replace(/\s/g,'-'))}`,
+    inside_airbnb:       `http://insideairbnb.com/get-the-data/`,
+    pricelabs:           `https://app.pricelabs.co/pricing`,
+  };
+  window.open(queries[type], '_blank');
+}
+
+// ---- DROPDOWN ----
+function toggleDl() { document.getElementById('dl-menu').classList.toggle('open'); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('.relative')) document.getElementById('dl-menu').classList.remove('open');
+});
+
+// ─────────────────────────────────────────────────────
+// CEP REFERENCE DATABASE — Airbtics/HostnJoy/MySide 2025
+// ─────────────────────────────────────────────────────
+const AIR_REF={
+  '01':  {nm:'SP – Centro/República',          adra:219, d:{studio:180,apto1:220,apto2:290,apto3:420,casa:600},  o:{studio:65,apto1:67,apto2:65,apto3:60,casa:55}, roi:8.5},
+  '02':  {nm:'SP – Zona Norte/Santana',         adra:200, d:{studio:155,apto1:195,apto2:260,apto3:370,casa:530},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:7.8},
+  '03':  {nm:'SP – Zona Leste/Tatuapé',         adra:195, d:{studio:145,apto1:185,apto2:250,apto3:350,casa:500},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:7.5},
+  '04':  {nm:'SP – Vila Mariana/Moema',         adra:240, d:{studio:175,apto1:230,apto2:315,apto3:450,casa:660},  o:{studio:66,apto1:68,apto2:66,apto3:61,casa:58}, roi:8.8},
+  '05':  {nm:'SP – Pinheiros/Vila Madalena',    adra:280, d:{studio:200,apto1:265,apto2:360,apto3:510,casa:750},  o:{studio:70,apto1:72,apto2:70,apto3:65,casa:62}, roi:9.5},
+  '06':  {nm:'SP – Osasco/Barueri',             adra:175, d:{studio:130,apto1:170,apto2:230,apto3:325,casa:470},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:7.2},
+  '07':  {nm:'SP – Guarulhos',                  adra:185, d:{studio:140,apto1:180,apto2:245,apto3:345,casa:490},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:7.5},
+  '08':  {nm:'SP – Zona Leste/Itaquera',        adra:170, d:{studio:125,apto1:165,apto2:220,apto3:310,casa:445},  o:{studio:55,apto1:57,apto2:55,apto3:50,casa:48}, roi:7.0},
+  '09':  {nm:'SP – Grande ABC/SBC',             adra:180, d:{studio:135,apto1:175,apto2:235,apto3:330,casa:475},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:7.3},
+  '01310':{nm:'SP – Paulista/Consolação',       adra:310, d:{studio:230,apto1:295,apto2:400,apto3:570,casa:820},  o:{studio:72,apto1:74,apto2:72,apto3:67,casa:63}, roi:10.5},
+  '01414':{nm:'SP – Jardins/Itaim Bibi',        adra:380, d:{studio:270,apto1:355,apto2:490,apto3:700,casa:1050}, o:{studio:73,apto1:75,apto2:73,apto3:68,casa:64}, roi:11.0},
+  '04538':{nm:'SP – Itaim Bibi/Vila Olímpia',   adra:360, d:{studio:255,apto1:340,apto2:460,apto3:655,casa:980},  o:{studio:72,apto1:74,apto2:72,apto3:67,casa:63}, roi:10.8},
+  '05422':{nm:'SP – Vila Madalena/Perdizes',    adra:320, d:{studio:225,apto1:300,apto2:410,apto3:580,casa:870},  o:{studio:71,apto1:73,apto2:71,apto3:66,casa:62}, roi:10.2},
+  '04002':{nm:'SP – Paraíso/Liberdade',         adra:265, d:{studio:190,apto1:250,apto2:340,apto3:480,casa:720},  o:{studio:68,apto1:70,apto2:68,apto3:63,casa:59}, roi:9.2},
+  '11':  {nm:'SP – Litoral Norte/Ubatuba',      adra:390, d:{studio:260,apto1:350,apto2:490,apto3:700,casa:1100}, o:{studio:65,apto1:68,apto2:66,apto3:62,casa:58}, roi:11.0},
+  '11630':{nm:'SP – São Sebastião/Ilhabela',    adra:450, d:{studio:295,apto1:395,apto2:540,apto3:770,casa:1200}, o:{studio:68,apto1:71,apto2:69,apto3:64,casa:60}, roi:12.5},
+  '11680':{nm:'SP – Caraguatatuba',             adra:340, d:{studio:225,apto1:300,apto2:405,apto3:575,casa:870},  o:{studio:63,apto1:66,apto2:64,apto3:59,casa:56}, roi:10.2},
+  '11300':{nm:'SP – Santos/Guarujá',            adra:320, d:{studio:210,apto1:280,apto2:380,apto3:540,casa:810},  o:{studio:63,apto1:66,apto2:64,apto3:59,casa:56}, roi:9.8},
+  '11600':{nm:'SP – Praia Grande/São Vicente',  adra:300, d:{studio:198,apto1:263,apto2:358,apto3:507,casa:765},  o:{studio:62,apto1:65,apto2:63,apto3:58,casa:55}, roi:9.5},
+  '11700':{nm:'SP – Mongaguá/Itanhaém',         adra:280, d:{studio:185,apto1:245,apto2:335,apto3:475,casa:720},  o:{studio:60,apto1:63,apto2:61,apto3:56,casa:53}, roi:9.0},
+  '12460':{nm:'SP – Campos do Jordão',          adra:510, d:{studio:330,apto1:440,apto2:598,apto3:845,casa:1350}, o:{studio:73,apto1:76,apto2:74,apto3:69,casa:65}, roi:14.5},
+  '12900':{nm:'SP – Bragança/Atibaia',          adra:230, d:{studio:165,apto1:220,apto2:298,apto3:422,casa:615},  o:{studio:63,apto1:65,apto2:63,apto3:58,casa:55}, roi:9.0},
+  '12':  {nm:'SP – Vale do Paraíba/SJC',        adra:205, d:{studio:150,apto1:200,apto2:270,apto3:385,casa:560},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:7.8},
+  '12200':{nm:'SP – São José dos Campos',       adra:220, d:{studio:160,apto1:213,apto2:288,apto3:410,casa:598},  o:{studio:62,apto1:64,apto2:62,apto3:57,casa:54}, roi:8.2},
+  '13':  {nm:'SP – Campinas',                   adra:220, d:{studio:160,apto1:210,apto2:285,apto3:405,casa:590},  o:{studio:62,apto1:64,apto2:62,apto3:57,casa:54}, roi:8.2},
+  '13400':{nm:'SP – Piracicaba',                adra:190, d:{studio:138,apto1:183,apto2:248,apto3:350,casa:510},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:7.5},
+  '13500':{nm:'SP – Rio Claro/Limeira',         adra:180, d:{studio:130,apto1:173,apto2:234,apto3:330,casa:483},  o:{studio:56,apto1:58,apto2:56,apto3:51,casa:49}, roi:7.2},
+  '14':  {nm:'SP – Ribeirão Preto',             adra:210, d:{studio:155,apto1:205,apto2:275,apto3:390,casa:570},  o:{studio:62,apto1:64,apto2:62,apto3:57,casa:54}, roi:8.0},
+  '15':  {nm:'SP – São José do Rio Preto',      adra:190, d:{studio:140,apto1:185,apto2:250,apto3:355,casa:510},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:7.5},
+  '16':  {nm:'SP – Araçatuba',                  adra:175, d:{studio:128,apto1:168,apto2:228,apto3:320,casa:465},  o:{studio:55,apto1:57,apto2:55,apto3:50,casa:48}, roi:7.0},
+  '17':  {nm:'SP – Bauru/Marília',              adra:180, d:{studio:132,apto1:173,apto2:234,apto3:330,casa:475},  o:{studio:56,apto1:58,apto2:56,apto3:51,casa:49}, roi:7.2},
+  '18':  {nm:'SP – Sorocaba/Botucatu',          adra:185, d:{studio:136,apto1:178,apto2:240,apto3:340,casa:490},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:7.4},
+  '19':  {nm:'SP – Presidente Prudente',        adra:170, d:{studio:124,apto1:163,apto2:220,apto3:310,casa:445},  o:{studio:54,apto1:56,apto2:54,apto3:49,casa:47}, roi:6.8},
+  '20':  {nm:'RJ – Centro/Lapa',                adra:350, d:{studio:220,apto1:295,apto2:400,apto3:565,casa:850},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:9.8},
+  '22':  {nm:'RJ – Zona Sul/Ipanema',           adra:556, d:{studio:340,apto1:450,apto2:620,apto3:890,casa:1400}, o:{studio:72,apto1:76,apto2:74,apto3:68,casa:65}, roi:12.0},
+  '22010':{nm:'RJ – Flamengo/Catete',           adra:400, d:{studio:250,apto1:332,apto2:450,apto3:638,casa:970},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:10.5},
+  '22021':{nm:'RJ – Botafogo/Humaitá',          adra:440, d:{studio:275,apto1:365,apto2:495,apto3:702,casa:1070}, o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:11.2},
+  '22070':{nm:'RJ – Copacabana',                adra:520, d:{studio:318,apto1:422,apto2:573,apto3:812,casa:1250}, o:{studio:73,apto1:76,apto2:74,apto3:68,casa:65}, roi:12.5},
+  '22410':{nm:'RJ – Ipanema/Leblon',            adra:620, d:{studio:378,apto1:503,apto2:685,apto3:970,casa:1520}, o:{studio:75,apto1:78,apto2:76,apto3:70,casa:67}, roi:13.5},
+  '22450':{nm:'RJ – Lagoa/Jardim Botânico',     adra:490, d:{studio:300,apto1:398,apto2:542,apto3:768,casa:1170}, o:{studio:71,apto1:74,apto2:72,apto3:66,casa:63}, roi:11.8},
+  '22620':{nm:'RJ – Barra da Tijuca',           adra:420, d:{studio:260,apto1:345,apto2:468,apto3:663,casa:1010}, o:{studio:67,apto1:70,apto2:68,apto3:62,casa:59}, roi:10.5},
+  '22640':{nm:'RJ – Recreio dos Bandeirantes',  adra:380, d:{studio:235,apto1:313,apto2:424,apto3:601,casa:915},  o:{studio:66,apto1:69,apto2:67,apto3:61,casa:58}, roi:10.0},
+  '23':  {nm:'RJ – Zona Oeste/Barra',           adra:350, d:{studio:220,apto1:295,apto2:400,apto3:565,casa:850},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:9.5},
+  '24':  {nm:'Niterói – RJ',                    adra:330, d:{studio:200,apto1:270,apto2:360,apto3:510,casa:780},  o:{studio:70,apto1:72,apto2:70,apto3:65,casa:60}, roi:10.5},
+  '24020':{nm:'RJ – Niterói/Icaraí',            adra:360, d:{studio:218,apto1:290,apto2:394,apto3:558,casa:852},  o:{studio:71,apto1:74,apto2:72,apto3:66,casa:63}, roi:11.0},
+  '25':  {nm:'RJ – Duque de Caxias/Baixada',    adra:190, d:{studio:130,apto1:170,apto2:230,apto3:325,casa:465},  o:{studio:55,apto1:57,apto2:55,apto3:50,casa:48}, roi:7.2},
+  '26':  {nm:'RJ – Nova Iguaçu/Mesquita',       adra:185, d:{studio:126,apto1:166,apto2:224,apto3:316,casa:452},  o:{studio:53,apto1:55,apto2:53,apto3:48,casa:46}, roi:7.0},
+  '27':  {nm:'RJ – Volta Redonda/Angra',        adra:310, d:{studio:195,apto1:260,apto2:350,apto3:495,casa:750},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:9.5},
+  '27630':{nm:'RJ – Angra dos Reis/Paraty',     adra:520, d:{studio:325,apto1:432,apto2:587,apto3:832,casa:1280}, o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:13.8},
+  '27970':{nm:'RJ – Paraty',                    adra:490, d:{studio:308,apto1:408,apto2:555,apto3:786,casa:1210}, o:{studio:69,apto1:72,apto2:70,apto3:64,casa:61}, roi:13.2},
+  '28':  {nm:'RJ – Norte Fluminense/Campos',    adra:200, d:{studio:140,apto1:185,apto2:250,apto3:355,casa:510},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:7.8},
+  '28900':{nm:'RJ – Cabo Frio/Búzios',          adra:480, d:{studio:300,apto1:398,apto2:542,apto3:768,casa:1170}, o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:13.5},
+  '28950':{nm:'RJ – Arraial do Cabo',           adra:430, d:{studio:270,apto1:358,apto2:487,apto3:690,casa:1050}, o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:12.8},
+  '28970':{nm:'RJ – Búzios',                    adra:500, d:{studio:313,apto1:416,apto2:566,apto3:802,casa:1230}, o:{studio:71,apto1:74,apto2:72,apto3:66,casa:63}, roi:14.0},
+  '29':  {nm:'ES – Vitória/Vila Velha',         adra:280, d:{studio:190,apto1:255,apto2:345,apto3:490,casa:740},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:9.8},
+  '29100':{nm:'ES – Vila Velha/Coqueiral',      adra:310, d:{studio:210,apto1:280,apto2:379,apto3:537,casa:815},  o:{studio:67,apto1:70,apto2:68,apto3:62,casa:59}, roi:10.5},
+  '29970':{nm:'ES – Guarapari',                 adra:350, d:{studio:237,apto1:315,apto2:427,apto3:605,casa:918},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:11.5},
+  '30':  {nm:'MG – BH/Savassi',                 adra:232, d:{studio:155,apto1:205,apto2:280,apto3:395,casa:580},  o:{studio:70,apto1:74,apto2:72,apto3:66,casa:63}, roi:11.2},
+  '30140':{nm:'MG – BH/Savassi/Belvedere',      adra:290, d:{studio:193,apto1:257,apto2:348,apto3:493,casa:725},  o:{studio:73,apto1:76,apto2:74,apto3:68,casa:65}, roi:12.5},
+  '31':  {nm:'MG – BH/Pampulha',                adra:215, d:{studio:143,apto1:190,apto2:258,apto3:363,casa:530},  o:{studio:68,apto1:72,apto2:70,apto3:64,casa:61}, roi:10.8},
+  '32':  {nm:'MG – Contagem/Betim',             adra:180, d:{studio:120,apto1:160,apto2:216,apto3:305,casa:440},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:8.0},
+  '34':  {nm:'MG – Nova Lima/Brumadinho',       adra:220, d:{studio:147,apto1:195,apto2:264,apto3:372,casa:545},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:9.5},
+  '35420':{nm:'MG – Ouro Preto',                adra:290, d:{studio:193,apto1:257,apto2:347,apto3:492,casa:722},  o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:13.0},
+  '36':  {nm:'MG – Juiz de Fora',               adra:195, d:{studio:130,apto1:172,apto2:233,apto3:328,casa:472},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:8.0},
+  '37':  {nm:'MG – Poços de Caldas/Varginha',   adra:220, d:{studio:147,apto1:195,apto2:264,apto3:372,casa:545},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:9.5},
+  '37870':{nm:'MG – Tiradentes/São João del Rei',adra:310,d:{studio:207,apto1:275,apto2:372,apto3:527,casa:775},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:12.0},
+  '37980':{nm:'MG – São Lourenço/Caxambu',      adra:230, d:{studio:153,apto1:204,apto2:275,apto3:390,casa:570},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:9.8},
+  '38':  {nm:'MG – Uberaba/Uberlândia',         adra:200, d:{studio:133,apto1:177,apto2:239,apto3:337,casa:484},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:8.2},
+  '39':  {nm:'MG – Montes Claros/Norte MG',     adra:180, d:{studio:120,apto1:159,apto2:215,apto3:303,casa:436},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:7.8},
+  '40':  {nm:'BA – Salvador/Barra',             adra:270, d:{studio:165,apto1:220,apto2:298,apto3:420,casa:620},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:9.5},
+  '40140':{nm:'BA – Salvador/Barra (detalhe)',  adra:320, d:{studio:196,apto1:260,apto2:352,apto3:499,casa:737},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:11.0},
+  '41':  {nm:'BA – Salvador/Rio Vermelho',      adra:285, d:{studio:174,apto1:232,apto2:314,apto3:442,casa:655},  o:{studio:66,apto1:69,apto2:67,apto3:61,casa:58}, roi:9.8},
+  '42':  {nm:'BA – Feira de Santana',           adra:180, d:{studio:110,apto1:146,apto2:197,apto3:278,casa:400},  o:{studio:55,apto1:57,apto2:55,apto3:50,casa:48}, roi:7.5},
+  '44':  {nm:'BA – Ilhéus/Itabuna',             adra:230, d:{studio:140,apto1:187,apto2:252,apto3:356,casa:512},  o:{studio:62,apto1:65,apto2:63,apto3:57,casa:54}, roi:9.0},
+  '44900':{nm:'BA – Chapada Diamantina',        adra:310, d:{studio:193,apto1:256,apto2:347,apto3:491,casa:730},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:12.5},
+  '45':  {nm:'BA – Porto Seguro/Trancoso',      adra:420, d:{studio:260,apto1:345,apto2:467,apto3:658,casa:1050}, o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:13.5},
+  '45810':{nm:'BA – Porto Seguro',              adra:400, d:{studio:248,apto1:330,apto2:447,apto3:633,casa:1005}, o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:13.0},
+  '45820':{nm:'BA – Arraial d Ajuda/Trancoso',  adra:520, d:{studio:322,apto1:429,apto2:581,apto3:823,casa:1310}, o:{studio:72,apto1:75,apto2:73,apto3:67,casa:64}, roi:14.5},
+  '45900':{nm:'BA – Morro de São Paulo/Boipeba',adra:470, d:{studio:291,apto1:387,apto2:524,apto3:742,casa:1185}, o:{studio:71,apto1:74,apto2:72,apto3:66,casa:63}, roi:14.0},
+  '45650':{nm:'BA – Itacaré/Maraú',             adra:450, d:{studio:279,apto1:371,apto2:502,apto3:712,casa:1135}, o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:13.8},
+  '49':  {nm:'SE – Aracaju/Atalaia',            adra:230, d:{studio:142,apto1:189,apto2:256,apto3:362,casa:528},  o:{studio:62,apto1:65,apto2:63,apto3:57,casa:54}, roi:9.5},
+  '49010':{nm:'SE – Aracaju Centro',            adra:210, d:{studio:130,apto1:172,apto2:233,apto3:330,casa:482},  o:{studio:60,apto1:63,apto2:61,apto3:55,casa:52}, roi:9.0},
+  '49037':{nm:'SE – Atalaia/Coroa do Meio',     adra:280, d:{studio:173,apto1:230,apto2:311,apto3:441,casa:644},  o:{studio:67,apto1:70,apto2:68,apto3:62,casa:59}, roi:12.0},
+  '50':  {nm:'PE – Recife/Boa Viagem',          adra:235, d:{studio:145,apto1:193,apto2:261,apto3:368,casa:530},  o:{studio:63,apto1:66,apto2:64,apto3:58,casa:55}, roi:8.8},
+  '51':  {nm:'PE – Olinda/Paulista',            adra:210, d:{studio:130,apto1:172,apto2:233,apto3:328,casa:472},  o:{studio:62,apto1:65,apto2:63,apto3:57,casa:54}, roi:8.5},
+  '51021':{nm:'PE – Boa Viagem',                adra:290, d:{studio:179,apto1:238,apto2:322,apto3:456,casa:660},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:11.0},
+  '52':  {nm:'PE – Recife/Casa Forte',          adra:240, d:{studio:148,apto1:197,apto2:266,apto3:375,casa:542},  o:{studio:63,apto1:66,apto2:64,apto3:58,casa:55}, roi:9.0},
+  '55292':{nm:'PE – Porto de Galinhas',         adra:560, d:{studio:347,apto1:461,apto2:625,apto3:885,casa:1400}, o:{studio:75,apto1:78,apto2:76,apto3:70,casa:67}, roi:16.0},
+  '55590':{nm:'PE – Fernando de Noronha',       adra:890, d:{studio:550,apto1:732,apto2:992,apto3:1405,casa:2200},o:{studio:82,apto1:85,apto2:83,apto3:77,casa:74}, roi:22.0},
+  '57':  {nm:'AL – Maceió/Pajuçara',            adra:290, d:{studio:180,apto1:238,apto2:322,apto3:454,casa:660},  o:{studio:71,apto1:74,apto2:72,apto3:66,casa:63}, roi:13.9},
+  '57030':{nm:'AL – Pajuçara/Ponta Verde',      adra:320, d:{studio:198,apto1:263,apto2:356,apto3:505,casa:733},  o:{studio:72,apto1:75,apto2:73,apto3:67,casa:64}, roi:13.0},
+  '57035':{nm:'AL – Jatiúca/Cruz das Almas',    adra:350, d:{studio:217,apto1:288,apto2:389,apto3:552,casa:803},  o:{studio:73,apto1:76,apto2:74,apto3:68,casa:65}, roi:14.5},
+  '57956':{nm:'AL – Maragogi/São Miguel',       adra:380, d:{studio:235,apto1:313,apto2:423,apto3:600,casa:875},  o:{studio:72,apto1:75,apto2:73,apto3:67,casa:64}, roi:14.8},
+  '58':  {nm:'PB – João Pessoa/Cabo Branco',    adra:270, d:{studio:167,apto1:222,apto2:300,apto3:423,casa:615},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:11.5},
+  '58038':{nm:'PB – Cabo Branco/Tambaú',        adra:310, d:{studio:192,apto1:255,apto2:345,apto3:489,casa:711},  o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:12.5},
+  '59':  {nm:'RN – Natal/Ponta Negra',          adra:280, d:{studio:173,apto1:230,apto2:311,apto3:438,casa:638},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:11.8},
+  '59090':{nm:'RN – Ponta Negra/Capim Macio',   adra:330, d:{studio:204,apto1:272,apto2:368,apto3:521,casa:759},  o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:13.0},
+  '59178':{nm:'RN – Pipa/Tibau do Sul',         adra:420, d:{studio:260,apto1:346,apto2:468,apto3:663,casa:1025}, o:{studio:72,apto1:75,apto2:73,apto3:67,casa:64}, roi:15.0},
+  '60':  {nm:'CE – Fortaleza/Aldeota',          adra:255, d:{studio:158,apto1:210,apto2:284,apto3:400,casa:582},  o:{studio:66,apto1:69,apto2:67,apto3:61,casa:58}, roi:9.5},
+  '60170':{nm:'CE – Aldeota/Meireles',          adra:285, d:{studio:177,apto1:235,apto2:318,apto3:450,casa:656},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:10.5},
+  '61':  {nm:'CE – Fortaleza/Meireles',         adra:270, d:{studio:167,apto1:222,apto2:300,apto3:423,casa:615},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:10.0},
+  '62580':{nm:'CE – Canoa Quebrada',            adra:360, d:{studio:223,apto1:296,apto2:401,apto3:568,casa:830},  o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:13.5},
+  '62594':{nm:'CE – Jericoacoara',              adra:650, d:{studio:402,apto1:535,apto2:724,apto3:1026,casa:1600},o:{studio:78,apto1:81,apto2:79,apto3:73,casa:70}, roi:19.0},
+  '62810':{nm:'CE – Cumbuco/Caucaia',           adra:320, d:{studio:198,apto1:263,apto2:357,apto3:505,casa:738},  o:{studio:69,apto1:72,apto2:70,apto3:64,casa:61}, roi:12.5},
+  '64':  {nm:'PI – Teresina',                   adra:195, d:{studio:120,apto1:160,apto2:216,apto3:304,casa:438},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:8.0},
+  '64200':{nm:'PI – Parnaíba/Delta do Parnaíba',adra:220, d:{studio:136,apto1:181,apto2:245,apto3:346,casa:504},  o:{studio:62,apto1:64,apto2:62,apto3:57,casa:54}, roi:9.5},
+  '65':  {nm:'MA – São Luís',                   adra:215, d:{studio:133,apto1:176,apto2:238,apto3:335,casa:484},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:8.5},
+  '65010':{nm:'MA – São Luís Centro Histórico', adra:250, d:{studio:155,apto1:206,apto2:278,apto3:394,casa:573},  o:{studio:64,apto1:67,apto2:65,apto3:59,casa:56}, roi:10.5},
+  '65250':{nm:'MA – Lençóis Maranhenses',       adra:350, d:{studio:217,apto1:289,apto2:390,apto3:553,casa:808},  o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:14.0},
+  '66':  {nm:'PA – Belém/COP30',                adra:235, d:{studio:145,apto1:193,apto2:261,apto3:368,casa:530},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:9.2},
+  '66010':{nm:'PA – Belém Centro Histórico',    adra:260, d:{studio:161,apto1:213,apto2:289,apto3:409,casa:597},  o:{studio:67,apto1:70,apto2:68,apto3:62,casa:59}, roi:10.5},
+  '69':  {nm:'AM – Manaus',                     adra:200, d:{studio:124,apto1:164,apto2:222,apto3:313,casa:450},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:8.2},
+  '69060':{nm:'AM – Manaus/Ponta Negra',        adra:240, d:{studio:149,apto1:197,apto2:267,apto3:378,casa:552},  o:{studio:63,apto1:65,apto2:63,apto3:58,casa:55}, roi:9.5},
+  '70':  {nm:'DF – Brasília/Asa Sul',           adra:220, d:{studio:136,apto1:181,apto2:244,apto3:344,casa:496},  o:{studio:65,apto1:67,apto2:65,apto3:60,casa:58}, roi:8.5},
+  '70200':{nm:'DF – Asa Norte',                 adra:215, d:{studio:133,apto1:177,apto2:239,apto3:338,casa:494},  o:{studio:64,apto1:66,apto2:64,apto3:59,casa:57}, roi:8.5},
+  '71':  {nm:'DF – Lago Norte/Sudoeste',        adra:240, d:{studio:148,apto1:197,apto2:266,apto3:375,casa:542},  o:{studio:67,apto1:69,apto2:67,apto3:62,casa:60}, roi:9.0},
+  '71500':{nm:'DF – Lago Sul',                  adra:310, d:{studio:192,apto1:255,apto2:344,apto3:488,casa:713},  o:{studio:68,apto1:70,apto2:68,apto3:63,casa:61}, roi:10.5},
+  '72':  {nm:'DF/GO – Entorno/Águas Claras',    adra:195, d:{studio:120,apto1:160,apto2:216,apto3:304,casa:438},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:7.8},
+  '73':  {nm:'GO – Goiânia/Setor Bueno',        adra:204, d:{studio:126,apto1:167,apto2:226,apto3:318,casa:459},  o:{studio:62,apto1:64,apto2:62,apto3:57,casa:54}, roi:8.2},
+  '73455':{nm:'GO – Caldas Novas/Rio Quente',   adra:320, d:{studio:198,apto1:263,apto2:356,apto3:505,casa:738},  o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:12.5},
+  '73900':{nm:'GO – Pirenópolis',               adra:280, d:{studio:173,apto1:230,apto2:311,apto3:440,casa:644},  o:{studio:67,apto1:70,apto2:68,apto3:62,casa:59}, roi:12.0},
+  '74':  {nm:'GO – Goiânia/Jardim Goiás',       adra:200, d:{studio:123,apto1:163,apto2:221,apto3:311,casa:449},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:8.0},
+  '75650':{nm:'GO – Chapada dos Veadeiros',     adra:290, d:{studio:179,apto1:238,apto2:323,apto3:457,casa:667},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:12.0},
+  '77650':{nm:'TO – Jalapão',                   adra:290, d:{studio:179,apto1:238,apto2:323,apto3:457,casa:667},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:12.5},
+  '78550':{nm:'MT – Chapada dos Guimarães',     adra:260, d:{studio:161,apto1:213,apto2:289,apto3:409,casa:597},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:11.0},
+  '79':  {nm:'MS – Campo Grande/Bonito',        adra:205, d:{studio:126,apto1:168,apto2:227,apto3:320,casa:461},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:8.3},
+  '79290':{nm:'MS – Bonito/Serra da Bodoquena', adra:380, d:{studio:235,apto1:313,apto2:423,apto3:600,casa:878},  o:{studio:72,apto1:75,apto2:73,apto3:67,casa:64}, roi:14.5},
+  '79340':{nm:'MS – Pantanal/Corumbá',          adra:320, d:{studio:198,apto1:263,apto2:356,apto3:505,casa:738},  o:{studio:68,apto1:71,apto2:69,apto3:63,casa:60}, roi:13.0},
+  '80':  {nm:'PR – Curitiba/Batel',             adra:225, d:{studio:148,apto1:197,apto2:266,apto3:375,casa:542},  o:{studio:63,apto1:65,apto2:63,apto3:58,casa:55}, roi:8.5},
+  '80250':{nm:'PR – Curitiba/Batel/Água Verde', adra:260, d:{studio:171,apto1:227,apto2:307,apto3:434,casa:633},  o:{studio:66,apto1:68,apto2:66,apto3:61,casa:58}, roi:9.8},
+  '81':  {nm:'PR – Curitiba/Agua Verde',        adra:210, d:{studio:138,apto1:184,apto2:248,apto3:350,casa:506},  o:{studio:62,apto1:64,apto2:62,apto3:57,casa:54}, roi:8.2},
+  '82':  {nm:'PR – Curitiba/Capão Raso',        adra:190, d:{studio:125,apto1:166,apto2:224,apto3:316,casa:456},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:7.8},
+  '83':  {nm:'PR – São José dos Pinhais/Col.',  adra:175, d:{studio:115,apto1:152,apto2:206,apto3:290,casa:418},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:7.5},
+  '83280':{nm:'PR – Paranaguá/Antonina',        adra:210, d:{studio:138,apto1:183,apto2:247,apto3:350,casa:511},  o:{studio:62,apto1:65,apto2:63,apto3:57,casa:54}, roi:9.5},
+  '83450':{nm:'PR – Pontal do Paraná',          adra:290, d:{studio:190,apto1:253,apto2:342,apto3:485,casa:708},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:11.0},
+  '83650':{nm:'PR – Guaratuba/Matinhos',        adra:310, d:{studio:203,apto1:270,apto2:365,apto3:517,casa:755},  o:{studio:66,apto1:69,apto2:67,apto3:61,casa:58}, roi:11.5},
+  '84':  {nm:'PR – Ponta Grossa/C. Mourão',     adra:180, d:{studio:118,apto1:157,apto2:212,apto3:299,casa:431},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:7.5},
+  '85':  {nm:'PR – Cascavel/Foz do Iguaçu',     adra:250, d:{studio:164,apto1:218,apto2:295,apto3:416,casa:600},  o:{studio:65,apto1:68,apto2:66,apto3:60,casa:57}, roi:10.0},
+  '85850':{nm:'PR – Foz do Iguaçu',             adra:320, d:{studio:210,apto1:279,apto2:378,apto3:536,casa:785},  o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:12.5},
+  '86':  {nm:'PR – Londrina',                   adra:200, d:{studio:131,apto1:174,apto2:235,apto3:332,casa:478},  o:{studio:60,apto1:62,apto2:60,apto3:55,casa:52}, roi:8.2},
+  '87':  {nm:'PR – Maringá',                    adra:205, d:{studio:134,apto1:179,apto2:241,apto3:340,casa:490},  o:{studio:62,apto1:64,apto2:62,apto3:57,casa:54}, roi:8.5},
+  '88':  {nm:'SC – Florianópolis',              adra:390, d:{studio:250,apto1:333,apto2:450,apto3:635,casa:900},  o:{studio:71,apto1:74,apto2:72,apto3:67,casa:63}, roi:12.0},
+  '88010':{nm:'SC – Florianópolis Centro',      adra:410, d:{studio:260,apto1:345,apto2:470,apto3:660,casa:950},  o:{studio:72,apto1:75,apto2:73,apto3:68,casa:64}, roi:12.5},
+  '88040':{nm:'SC – Floripa/Trindade/UFSC',     adra:310, d:{studio:198,apto1:263,apto2:356,apto3:505,casa:738},  o:{studio:69,apto1:72,apto2:70,apto3:64,casa:61}, roi:11.0},
+  '88058':{nm:'SC – Floripa/Jurerê',            adra:550, d:{studio:350,apto1:465,apto2:630,apto3:888,casa:1350}, o:{studio:74,apto1:77,apto2:75,apto3:70,casa:66}, roi:14.0},
+  '88060':{nm:'SC – Floripa/Campeche',          adra:460, d:{studio:295,apto1:392,apto2:530,apto3:748,casa:1050}, o:{studio:73,apto1:76,apto2:74,apto3:69,casa:65}, roi:13.0},
+  '88063':{nm:'SC – Floripa/Lagoa da Conceição',adra:490, d:{studio:312,apto1:415,apto2:562,apto3:795,casa:1130}, o:{studio:73,apto1:76,apto2:74,apto3:69,casa:65}, roi:13.5},
+  '88070':{nm:'SC – Floripa/Ingleses',          adra:430, d:{studio:275,apto1:365,apto2:495,apto3:698,casa:980},  o:{studio:72,apto1:75,apto2:73,apto3:68,casa:64}, roi:12.5},
+  '88075':{nm:'SC – Floripa/Canasvieiras',      adra:420, d:{studio:268,apto1:356,apto2:483,apto3:682,casa:960},  o:{studio:72,apto1:75,apto2:73,apto3:68,casa:64}, roi:12.5},
+  '88220':{nm:'SC – Itapema',                   adra:380, d:{studio:242,apto1:322,apto2:436,apto3:617,casa:900},  o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:12.5},
+  '88330':{nm:'SC – Balneário Camboriú',        adra:500, d:{studio:318,apto1:423,apto2:573,apto3:808,casa:1150}, o:{studio:72,apto1:75,apto2:73,apto3:68,casa:65}, roi:13.5},
+  '88335':{nm:'SC – BC/Barra Sul',              adra:480, d:{studio:306,apto1:406,apto2:550,apto3:778,casa:1105}, o:{studio:71,apto1:74,apto2:72,apto3:67,casa:64}, roi:13.2},
+  '88350':{nm:'SC – Itajaí',                    adra:380, d:{studio:242,apto1:322,apto2:435,apto3:614,casa:880},  o:{studio:70,apto1:73,apto2:71,apto3:66,casa:62}, roi:11.5},
+  '88780':{nm:'SC – Garopaba/Imbituba',         adra:360, d:{studio:230,apto1:305,apto2:413,apto3:585,casa:854},  o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:13.0},
+  '89':  {nm:'SC – Joinville/Blumenau',         adra:220, d:{studio:144,apto1:191,apto2:259,apto3:365,casa:527},  o:{studio:63,apto1:65,apto2:63,apto3:58,casa:55}, roi:9.0},
+  '89010':{nm:'SC – Blumenau',                  adra:205, d:{studio:134,apto1:178,apto2:241,apto3:339,casa:490},  o:{studio:62,apto1:64,apto2:62,apto3:57,casa:54}, roi:8.5},
+  '89201':{nm:'SC – Joinville',                 adra:210, d:{studio:137,apto1:182,apto2:247,apto3:348,casa:502},  o:{studio:62,apto1:64,apto2:62,apto3:57,casa:54}, roi:8.8},
+  '90':  {nm:'RS – Porto Alegre/Moinhos',       adra:215, d:{studio:138,apto1:183,apto2:248,apto3:350,casa:506},  o:{studio:62,apto1:64,apto2:62,apto3:57,casa:54}, roi:8.0},
+  '90430':{nm:'RS – POA/Moinhos de Vento',      adra:265, d:{studio:170,apto1:226,apto2:305,apto3:432,casa:631},  o:{studio:65,apto1:67,apto2:65,apto3:60,casa:57}, roi:9.5},
+  '91':  {nm:'RS – POA/Zona Norte',             adra:183, d:{studio:117,apto1:156,apto2:211,apto3:297,casa:428},  o:{studio:58,apto1:60,apto2:58,apto3:53,casa:50}, roi:7.5},
+  '92':  {nm:'RS – Canoas/Novo Hamburgo',       adra:175, d:{studio:112,apto1:149,apto2:201,apto3:284,casa:409},  o:{studio:56,apto1:58,apto2:56,apto3:51,casa:49}, roi:7.2},
+  '95':  {nm:'RS – Caxias do Sul/Serra',        adra:225, d:{studio:144,apto1:192,apto2:259,apto3:366,casa:528},  o:{studio:63,apto1:65,apto2:63,apto3:58,casa:55}, roi:9.0},
+  '95670':{nm:'RS – Gramado/Canela',            adra:490, d:{studio:312,apto1:415,apto2:562,apto3:792,casa:1080}, o:{studio:76,apto1:79,apto2:77,apto3:72,casa:69}, roi:13.5},
+  '95680':{nm:'RS – Nova Petrópolis/Gramado',   adra:390, d:{studio:249,apto1:330,apto2:447,apto3:633,casa:925},  o:{studio:72,apto1:75,apto2:73,apto3:68,casa:65}, roi:12.0},
+  '95700':{nm:'RS – Bento Gonçalves/Garibaldi', adra:310, d:{studio:198,apto1:263,apto2:356,apto3:504,casa:737},  o:{studio:70,apto1:73,apto2:71,apto3:65,casa:62}, roi:12.0},
+  '96':  {nm:'RS – Pelotas/Rio Grande',         adra:175, d:{studio:112,apto1:149,apto2:201,apto3:284,casa:409},  o:{studio:55,apto1:57,apto2:55,apto3:50,casa:48}, roi:7.2},
+  '97':  {nm:'RS – Santa Maria/Passo Fundo',    adra:180, d:{studio:115,apto1:153,apto2:207,apto3:291,casa:420},  o:{studio:56,apto1:58,apto2:56,apto3:51,casa:49}, roi:7.5},
+};
+
+// ─── PERFIS DE SAZONALIDADE (multiplicadores Jan→Dez) ───
+const SEASON_PROFILES = {
+  praia:   [1.35, 1.75, 0.85, 0.82, 0.80, 0.58, 0.85, 0.80, 0.78, 0.73, 0.88, 1.20],
+  nordeste:[1.28, 1.40, 0.90, 0.85, 0.80, 0.75, 1.18, 1.12, 1.02, 0.95, 1.02, 1.18],
+  serra:   [0.90, 0.95, 0.85, 0.85, 0.92, 1.22, 1.38, 1.22, 0.85, 0.80, 0.85, 1.12],
+  natureza:[0.70, 0.65, 0.72, 0.95, 1.12, 1.22, 1.32, 1.28, 1.12, 0.90, 0.75, 0.80],
+  urbano:  [1.05, 1.18, 0.90, 0.90, 0.88, 0.78, 0.90, 0.85, 0.90, 0.85, 0.95, 1.05],
+};
+
+function seasonProfile(nm){
+  const n = (nm||'').toLowerCase();
+  if(/praia|floripa|florianó|balneário|camboriú|itapema|guaratuba|pontal|ilhabela|ubatuba|santos|guarujá|caraguá|angra|paraty|cabo frio|búzios|arraial|maceió|ponta negra|pajuçara|jatiúca|maragogi|tambaú|pipa|tibau|garopaba|imbituba|jurerê|ingleses|campeche|canasvieiras|paranaguá|porto seguro|trancoso|itacaré|guarapari|coqueiral|boa viagem|porto de galinhas|noronha|jericoacoara|canoa quebrada|cumbuco/.test(n)) return 'praia';
+  if(/gramado|canela|campos do jordão|nova petrópolis|bento gonçalves|garibaldi|tiradentes|ouro preto|são lourenço|caxambu|pirenópolis|chapada|veadeiros|jalapão|caldas novas/.test(n)) return 'serra';
+  if(/pantanal|bonito|corumbá|lençóis|delta do parnaíba/.test(n)) return 'natureza';
+  if(/al –|pb –|rn –|ce –|pi –|ma –|pa –|am –|se –|pe –|ba –|salvador|fortaleza|natal|aracaju|joão pessoa|teresina|são luís|belém|manaus/.test(n)) return 'nordeste';
+  return 'urbano';
+}
+
+function atualizarSazonalidade(diaria, ocupacao, nm){
+  const perfil = SEASON_PROFILES[seasonProfile(nm)];
+  const baseRec = diaria * 30.4 * (ocupacao / 100);
+  for(let i = 0; i < 12; i++){
+    const el = document.getElementById('s' + i);
+    if(el) el.value = Math.round(baseRec * perfil[i] / 100) * 100;
+  }
+}
+
+function tipoKey(v){
+  if(!v) return 'apto2';
+  const l = v.toLowerCase();
+  if(l.includes('studio') || l.includes('kitnet')) return 'studio';
+  if(l.includes('3 quarto') || l.includes('cobertura')) return 'apto3';
+  if(l.includes('1 quarto')) return 'apto1';
+  if(l.includes('casa')) return 'casa';
+  return 'apto2';
+}
+
+function buscarRefCEP(cep){
+  const limpo = cep.replace(/\D/g,'');
+  if(limpo.length < 2) return null;
+  const tentativas = [limpo.slice(0,5), limpo.slice(0,4), limpo.slice(0,3), limpo.slice(0,2)];
+  for(const t of tentativas){
+    if(AIR_REF[t]) return {key:t, ...AIR_REF[t]};
+  }
+  return null;
+}
+
+function formatCEP(el){
+  let v = el.value.replace(/\D/g,'');
+  if(v.length > 5) v = v.slice(0,5) + '-' + v.slice(5,8);
+  el.value = v;
+  atualizarRefCEP(v);
+}
+
+function atualizarRefCEP(cep){
+  const ref = buscarRefCEP(cep);
+  const box = document.getElementById('cep_ref_box');
+  if(!box) return;
+  const limpo = cep.replace(/\D/g,'');
+  if(ref && limpo.length >= 2){
+    const tk = tipoKey(document.getElementById('tipo').value);
+    const TFAT = {studio:0.70, apto1:0.93, apto2:1.0, apto3:1.40, casa:2.0};
+    const d = ref.d[tk] || Math.round((ref.adra||200) * (TFAT[tk]||1));
+    const o = ref.o[tk] || ref.o['apto2'] || 65;
+    // Auto-preenche diária e ocupação
+    document.getElementById('diaria').value = d;
+    document.getElementById('ocupacao').value = o;
+    // Preenche cidade se estiver vazio
+    const cidadeEl = document.getElementById('cidade');
+    if(!cidadeEl.value){
+      cidadeEl.value = ref.nm;
+      document.getElementById('cidade-label').textContent = ref.nm;
+    }
+    // Atualiza sazonalidade por perfil regional
+    atualizarSazonalidade(d, o, ref.nm);
+    // Mostra caixa de referência
+    box.style.display = 'block';
+    const recEstimada = Math.round(d * 30.4 * (o/100));
+    const perfNome = {praia:'🏖️ Praia/Litoral', nordeste:'☀️ Nordeste', serra:'⛰️ Serra/Montanha', natureza:'🌿 Ecoturismo', urbano:'🏙️ Urbano'}[seasonProfile(ref.nm)];
+    box.innerHTML =
+      '<b style="color:#f1f5f9">📍 '+ref.nm+'</b><br>' +
+      'Diária estimada: <b style="color:#34d399">R$ '+d.toLocaleString('pt-BR')+'/noite</b> &nbsp;·&nbsp; ' +
+      'Ocupação: <b style="color:#60a5fa">'+o+'%</b> &nbsp;·&nbsp; ' +
+      'Receita estimada: <b style="color:#34d399">R$ '+recEstimada.toLocaleString('pt-BR')+'/mês</b><br>' +
+      'ROI médio da região: <b style="color:#fbbf24">'+ref.roi.toFixed(1)+'% a.a.</b> &nbsp;·&nbsp; Perfil: <b style="color:#c084fc">'+perfNome+'</b>' +
+      '<br><span style="color:#475569;font-size:10px">Sazonalidade ajustada por perfil regional · Base Airbtics/HostnJoy/MySide 2024–2025 · +250 regiões</span>';
+    calc();
+  } else {
+    box.style.display = 'none';
+    if(limpo.length === 0){
+      document.getElementById('cidade').value = '';
+      document.getElementById('cidade-label').textContent = 'sua cidade';
+    }
+  }
+}
+
+// Atualiza quando tipo de imóvel muda (recalcula diária por tipo)
+document.getElementById('tipo').addEventListener('change', function(){
+  const cep = document.getElementById('cep_lookup');
+  if(cep && cep.value) atualizarRefCEP(cep.value);
+});
+
+// ---- RESET ----
+function resetAll() {
+  if (!confirm('Limpar todos os campos?')) return;
+  document.querySelectorAll('input[type=number]').forEach(el => { el.value = ''; });
+  calcConsorcio();
+}
+
+// ---- EXPORT TXT ----
+function exportTXT() {
+  document.getElementById('dl-menu').classList.remove('open');
+  const cidade  = document.getElementById('cidade').value || 'Não informada';
+  const d = new Date().toLocaleDateString('pt-BR');
+  const season = Array.from({length:12},(_,i)=>gv('s'+i));
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+  const diaria = gv('diaria'), ocupacao = gv('ocupacao'), dias_mes = gv('dias_mes');
+  const tx_plat = gv('taxa_plataforma')/100;
+  const rec_bruta = diaria * dias_mes * (ocupacao/100);
+  const condominio = gv('condominio'), iptu = gv('iptu'), manutencao = gv('manutencao');
+  const limpeza = gv('limpeza'), outros = gv('outros');
+  const taxa_adm = gv('taxa_adm')/100;
+  const custos = rec_bruta * tx_plat + rec_bruta * taxa_adm + condominio + iptu + manutencao + limpeza + outros;
+  const rec_liq = rec_bruta - custos;
+  const capital = gv('aporte') + gv('lance');
+  const rent = capital > 0 ? (rec_liq*12/capital)*100 : 0;
+  const prazo = gv('prazo'), incc = gv('incc')/100;
+  const vFim = gv('vl_compra') * Math.pow(1+incc, prazo/12);
+  const alav = capital > 0 ? ((vFim-capital)/capital)*100 : 0;
+
+  const txt = `ANÁLISE DE INVESTIMENTO IMOBILIÁRIO
+Gerado em: ${d}
+================================================================
+
+IMÓVEL
+------
+Cidade/Região: ${cidade}
+Tipo: ${document.getElementById('tipo').value}
+Área: ${gv('area')} m²
+Valor de Mercado: ${fmt(gv('vl_mercado'))}
+Valor de Compra: ${fmt(gv('vl_compra'))}
+Ganho Imediato: ${fmt(gv('vl_mercado')-gv('vl_compra'))}
+
+PESQUISA DE MERCADO
+--------------------
+Diária Média: ${fmt(diaria)}
+Taxa de Ocupação: ${ocupacao}%
+Dias/Mês: ${dias_mes}
+Taxa Plataforma: ${gv('taxa_plataforma')}%
+Receita Bruta Mensal: ${fmt(rec_bruta)}
+
+CUSTOS MENSAIS
+--------------
+Condomínio: ${fmt(condominio)}
+IPTU: ${fmt(iptu)}
+Taxa Administração: ${gv('taxa_adm')}%
+Manutenção: ${fmt(manutencao)}
+Limpeza/Check-in: ${fmt(limpeza)}
+Outros: ${fmt(outros)}
+TOTAL CUSTOS: ${fmt(custos)}
+
+FLUXO
+------
+Receita Líquida/Mês: ${fmt(rec_liq)}
+Receita Líquida/Ano: ${fmt(rec_liq*12)}
+Parcela Consórcio: ${fmt(gv('parcela'))}
+Fluxo Mensal: ${fmt(rec_liq - gv('parcela'))}
+
+CONSÓRCIO
+----------
+Carta: ${fmt(gv('carta'))}
+Aporte: ${fmt(gv('aporte'))}
+Lance: ${fmt(gv('lance'))}
+Capital Inicial: ${fmt(capital)}
+Parcela: ${fmt(gv('parcela'))}/mês
+Prazo: ${prazo} meses
+INCC: ${gv('incc')}% a.a.
+
+RENTABILIDADE
+--------------
+Rent. Anual: ${fmtPct(rent)}
+Rent. Mensal: ${fmtPct(rent/12)}
+Alavancagem: ${fmtPct(alav)}
+Imóvel ao Final: ${fmt(vFim)}
+Ganho Total: ${fmt(vFim-capital)}
+
+SAZONALIDADE
+------------
+${meses.map((m,i) => m+': '+fmt(season[i])).join('\n')}
+Total Anual: ${fmt(season.reduce((a,b)=>a+b,0))}
+
+================================================================
+Análise confidencial — uso interno. Sujeito a variações de mercado.
+`;
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `analise-${cidade.replace(/\s/g,'-').toLowerCase()}-${d.replace(/\//g,'-')}.txt`;
+  a.click();
+}
+
+// ---- EXPORT PPT ----
+async function exportPPT() {
+  document.getElementById('dl-menu').classList.remove('open');
+  const cidade  = document.getElementById('cidade').value || 'Não informada';
+  const tipo    = document.getElementById('tipo').value;
+  const d = new Date().toLocaleDateString('pt-BR');
+  const season  = Array.from({length:12},(_,i)=>gv('s'+i));
+  const meses   = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+  const diaria = gv('diaria'), ocupacao = gv('ocupacao');
+  const rec_bruta = diaria * gv('dias_mes') * (ocupacao/100);
+  const tx_plat = gv('taxa_plataforma')/100, taxa_adm = gv('taxa_adm')/100;
+  const condominio=gv('condominio'), iptu=gv('iptu'), manutencao=gv('manutencao'), limpeza=gv('limpeza'), outros=gv('outros');
+  const custos = rec_bruta*tx_plat + rec_bruta*taxa_adm + condominio + iptu + manutencao + limpeza + outros;
+  const rec_liq = rec_bruta - custos;
+  const aporte=gv('aporte'), lance=gv('lance'), parcela=gv('parcela'), prazo=gv('prazo');
+  const capital = aporte + lance;
+  const incc = gv('incc')/100;
+  const vl_compra = gv('vl_compra'), vl_mercado = gv('vl_mercado');
+  const rent = capital > 0 ? (rec_liq*12/capital)*100 : 0;
+  const vFim = vl_compra * Math.pow(1+incc, prazo/12);
+  const v12  = vl_compra * Math.pow(1+incc, 1);
+  const v60  = vl_compra * Math.pow(1+incc, 5);
+  const alav = capital > 0 ? ((vFim-capital)/capital)*100 : 0;
+  const fluxo = rec_liq - parcela;
+
+  const pptx = new PptxGenJS();
+  pptx.layout = 'LAYOUT_WIDE';
+  const BG='0f172a', DARK='1e293b', ROSE='f43f5e', GREEN='34d399', GRAY='64748b', WHITE='ffffff', LGRAY='94a3b8';
+
+  function slide(title) {
+    const s = pptx.addSlide();
+    s.background = {color:BG};
+    s.addShape(pptx.ShapeType.rect, {x:0,y:0,w:'100%',h:0.07,fill:{color:ROSE}});
+    if (title) s.addText(title, {x:0.5,y:0.2,w:12.33,h:0.5,fontSize:20,bold:true,color:WHITE,fontFace:'Calibri'});
+    return s;
+  }
+
+  // Slide 1 – Capa
+  { const s = pptx.addSlide(); s.background={color:BG};
+    s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:'100%',h:0.07,fill:{color:ROSE}});
+    s.addText(cidade.toUpperCase(), {x:0.5,y:1.2,w:12.33,h:0.8,fontSize:38,bold:true,color:WHITE,align:'center',fontFace:'Calibri'});
+    s.addText('Análise de Investimento Imobiliário', {x:0.5,y:2.1,w:12.33,h:0.5,fontSize:20,color:ROSE,align:'center',fontFace:'Calibri'});
+    s.addText(tipo + ' — ' + gv('area') + ' m²', {x:0.5,y:2.7,w:12.33,h:0.4,fontSize:14,color:LGRAY,align:'center',fontFace:'Calibri'});
+    s.addText('Gerado em '+d, {x:0.5,y:6.8,w:12.33,h:0.3,fontSize:10,color:GRAY,align:'center',fontFace:'Calibri'}); }
+
+  // Slide 2 – Métricas
+  { const s = slide('Métricas Principais');
+    const m = [
+      ['Rent. Anual', fmtPct(rent), ROSE],
+      ['Receita Líq. Anual', fmt(rec_liq*12), GREEN],
+      ['Capital Investido', fmt(capital), WHITE],
+      ['Alavancagem', fmtPct(alav), GREEN],
+    ];
+    m.forEach(([l,v,c],i) => {
+      const x=0.3+(i%2)*6.6, y=1.0+Math.floor(i/2)*2.5;
+      s.addShape(pptx.ShapeType.rect,{x,y,w:6.1,h:2.2,fill:{color:DARK},line:{color:'374151',width:1},rounding:true});
+      s.addText(l,{x,y:y+0.3,w:6.1,h:0.4,fontSize:11,color:LGRAY,align:'center',fontFace:'Calibri'});
+      s.addText(v,{x,y:y+0.8,w:6.1,h:0.8,fontSize:28,bold:true,color:c,align:'center',fontFace:'Calibri'});
+    }); }
+
+  // Slide 3 – Fluxo Mensal
+  { const s = slide('Fluxo Mensal');
+    const rows = [
+      ['Receita Bruta/Mês', fmt(rec_bruta), GREEN],
+      ['Custos Totais/Mês', '- '+fmt(custos), ROSE],
+      ['Receita Líquida/Mês', fmt(rec_liq), GREEN],
+      ['Parcela Consórcio', '- '+fmt(parcela), LGRAY],
+      ['Fluxo Mensal', (fluxo>=0?'+ ':'')+fmt(fluxo), fluxo>=0?GREEN:ROSE],
+    ];
+    rows.forEach(([k,v,c],i) => {
+      const y=1.0+i*0.9;
+      s.addShape(pptx.ShapeType.rect,{x:0.3,y,w:12.7,h:0.75,fill:{color:i%2===0?'16202e':DARK},rounding:true});
+      s.addText(k,{x:0.6,y:y+0.15,w:7,h:0.45,fontSize:13,color:LGRAY,fontFace:'Calibri'});
+      s.addText(v,{x:7.5,y:y+0.15,w:5,h:0.45,fontSize:14,bold:true,color:c,align:'right',fontFace:'Calibri'});
+    }); }
+
+  // Slide 4 – Consórcio
+  { const s = slide('Estrutura do Consórcio');
+    const rows=[
+      ['Carta', fmt(gv('carta'))],['Aporte Inicial', fmt(aporte)],['Lance', fmt(lance)],
+      ['Capital Total', fmt(capital)],['Parcela Mensal', fmt(parcela)],['Prazo', prazo+' meses'],['INCC', gv('incc')+'% a.a.'],
+    ];
+    rows.forEach(([k,v],i) => {
+      const y=1.0+i*0.73;
+      s.addText(k,{x:0.5,y,w:6,h:0.55,fontSize:13,color:LGRAY,fontFace:'Calibri'});
+      s.addText(v,{x:7,y,w:5.5,h:0.55,fontSize:13,bold:true,color:WHITE,align:'right',fontFace:'Calibri'});
+      if(i<rows.length-1) s.addShape(pptx.ShapeType.line,{x:0.5,y:y+0.55,w:12,h:0,line:{color:'334155',width:0.5}});
+    }); }
+
+  // Slide 5 – Cronograma INCC
+  { const s = slide('Cronograma de Valorização (INCC '+gv('incc')+'% a.a.)');
+    const hdr=['Período','Pago','Valor Imóvel','Ganho'];
+    const d2=[[`Mês 12`,fmt(parcela*12),fmt(v12),fmt(v12-capital)],
+              [`Mês 60`,fmt(parcela*60),fmt(v60),fmt(v60-capital)],
+              [`Mês ${prazo}`,fmt(parcela*prazo),fmt(vFim),fmt(vFim-capital)]];
+    const cx=[0.3,3.3,6.3,9.3], cw=[2.8,2.8,2.8,3.3];
+    hdr.forEach((h,i)=>{
+      s.addShape(pptx.ShapeType.rect,{x:cx[i],y:1.0,w:cw[i]-0.1,h:0.55,fill:{color:ROSE}});
+      s.addText(h,{x:cx[i],y:1.0,w:cw[i]-0.1,h:0.55,fontSize:12,bold:true,color:WHITE,align:'center',fontFace:'Calibri'});
+    });
+    d2.forEach((row,ri)=>{ row.forEach((cell,ci)=>{
+      const y=1.65+ri*0.9, bg=ri===2?'1a3a2a':ri%2===0?DARK:'16202e';
+      s.addShape(pptx.ShapeType.rect,{x:cx[ci],y,w:cw[ci]-0.1,h:0.8,fill:{color:bg}});
+      const col=ci>=2?(ri===2?GREEN:WHITE):WHITE;
+      s.addText(cell,{x:cx[ci],y:y+0.15,w:cw[ci]-0.1,h:0.5,fontSize:12,bold:ci>=2,color:col,align:'center',fontFace:'Calibri'});
+    }); }); }
+
+  // Slide 6 – Sazonalidade
+  { const s = slide('Sazonalidade — Receita Mensal Bruta');
+    const avg2=season.reduce((a,b)=>a+b,0)/12;
+    const maxV=Math.max(...season)||1;
+    season.forEach((v,i)=>{
+      const x=0.3+i*1.05, barH=(v/maxV)*3.5, y=5.0-barH;
+      s.addShape(pptx.ShapeType.rect,{x,y,w:0.9,h:barH,fill:{color:v>=avg2?GREEN:ROSE},rounding:true});
+      s.addText(meses[i],{x,y:5.05,w:0.9,h:0.35,fontSize:9,color:LGRAY,align:'center',fontFace:'Calibri'});
+      s.addText('R$'+(v/1000).toFixed(1)+'k',{x,y:y-0.4,w:0.9,h:0.35,fontSize:9,bold:true,color:WHITE,align:'center',fontFace:'Calibri'});
+    });
+    s.addText(`Média: R$${(avg2/1000).toFixed(1)}k/mês  |  Total: R$${(season.reduce((a,b)=>a+b,0)/1000).toFixed(0)}k/ano`,
+      {x:0.5,y:5.5,w:12.33,h:0.4,fontSize:12,color:LGRAY,align:'center',fontFace:'Calibri'}); }
+
+  // Slide 7 – Aviso
+  { const s = slide('Aviso Importante');
+    s.addShape(pptx.ShapeType.rect,{x:1,y:1.2,w:11.33,h:4,fill:{color:DARK},line:{color:ROSE,width:1},rounding:true});
+    s.addText('Análise confidencial. Os dados financeiros apresentados baseiam-se em estimativas e premissas de mercado. A rentabilidade passada não garante resultados futuros. Este material foi elaborado para fins informativos e não constitui recomendação de investimento.\n\nProjeções de valorização utilizam a taxa INCC informada e podem variar conforme condições macroeconômicas, mercado imobiliário local e taxa de ocupação do imóvel.',
+      {x:1.3,y:1.5,w:10.7,h:3.5,fontSize:13,color:LGRAY,fontFace:'Calibri',paraSpaceAfter:8});
+    s.addText(`Gerado em ${d}`,{x:0.5,y:6.5,w:12.33,h:0.3,fontSize:10,color:GRAY,align:'center',fontFace:'Calibri'}); }
+
+  await pptx.writeFile({ fileName: `analise-${cidade.replace(/\s/g,'-').toLowerCase()}.pptx` });
+}
+
+// ---- INIT ----
+calcConsorcio(); // calcula consórcio primeiro (alimenta hidden inputs), depois chama calc()
+</script>
+</body>
+</html>
